@@ -1,0 +1,142 @@
+name: matches-analytics
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: matches_app
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+
+    volumes:
+      - ./backend:/app
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+
+    ports:
+      - "127.0.0.1:5173:5173"
+
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+
+    depends_on:
+      - backend
+
+  migrate:
+    build:
+      context: ./backend
+
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: matches_migrator
+      DB_PASSWORD: ${MIGRATION_DB_PASSWORD}
+
+    volumes:
+      - ./backend:/app
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    profiles:
+      - migration
+
+    command: ["alembic", "upgrade", "head"]
+
+  db_test:
+    image: postgres:17
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+
+    volumes:
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+
+    tmpfs:
+      - /var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    profiles:
+      - test
+
+  tests:
+    build:
+      context: ./backend
+
+    environment:
+      DB_HOST: db_test
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: matches_app
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+      MIGRATION_DB_PASSWORD: ${MIGRATION_DB_PASSWORD}
+
+    volumes:
+      - ./backend:/app
+
+    depends_on:
+      db_test:
+        condition: service_healthy
+
+    profiles:
+      - test
+
+    command: ["python", "-m", "pytest", "-v"]
+
+volumes:
+  postgres_data:
+  frontend_node_modules:

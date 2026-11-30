@@ -1,0 +1,169 @@
+# Matches Analytics
+
+Plataforma full-stack para el registro, análisis y comparación de
+estadísticas de fútbol, orientada al aprendizaje y la aplicación de
+conceptos avanzados de bases de datos relacionales.
+
+## Estado del proyecto
+
+En desarrollo — Fase 0 completada.
+
+## Tecnologías
+
+### Frontend
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- TanStack Query
+- React Hook Form
+- Zod
+- Recharts
+
+### Backend
+
+- Python
+- FastAPI
+- SQLAlchemy 2.x
+- Alembic
+- Pydantic
+- pytest
+
+### Infraestructura
+
+- PostgreSQL 17
+- Docker
+- Docker Compose
+- Git y GitHub
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    A["React + TypeScript"] --> B["FastAPI"]
+    B --> C["SQLAlchemy"]
+    C --> D[("PostgreSQL")]
+    E["Alembic"] --> D
+    F["pytest"] --> G[("PostgreSQL de pruebas")]
+```
+
+## Modelo entidad-relación
+
+```mermaid
+erDiagram
+    WORKSPACES ||--o{ TEAMS : contains
+    WORKSPACES ||--o{ COMPETITIONS : contains
+    WORKSPACES ||--o{ MATCHES : contains
+    COMPETITIONS ||--o{ MATCHES : organizes
+    MATCHES ||--|{ MATCH_PARTICIPANTS : contains
+    TEAMS ||--o{ MATCH_PARTICIPANTS : participates
+    MATCH_PARTICIPANTS ||--o{ MATCH_STAT_VALUES : records
+    STAT_TYPES ||--o{ MATCH_STAT_VALUES : defines
+```
+
+### Modelo de datos
+
+| Tabla | Responsabilidad |
+|---|---|
+| workspaces | Espacios de trabajo independientes |
+| teams | Equipos deportivos |
+| competitions | Competiciones |
+| matches | Encuentros deportivos |
+| match_participants | Participantes, condición y goles |
+| stat_types | Catálogo extensible de estadísticas |
+| match_stat_values | Valores estadísticos por participante |
+
+## Características de base de datos
+
+- Normalización relacional y redundancia controlada para integridad referencial.
+- Claves primarias simples y compuestas.
+- Claves foráneas compuestas.
+- Restricciones CHECK y UNIQUE.
+- Índices únicos funcionales.
+- Triggers PL/pgSQL.
+- Restricciones diferidas.
+- Transacciones y rollback.
+- Migraciones versionadas.
+- Separación de roles y privilegios.
+- Catálogo extensible de estadísticas.
+- Consultas SQL parametrizadas.
+
+## Seguridad de PostgreSQL
+
+| Rol | Responsabilidad |
+|---|---|
+| matches_admin | Administración de la instancia |
+| matches_migrator | Gestión del esquema y migraciones |
+| matches_app | Operaciones sobre los datos de negocio |
+
+## Instalación local
+
+### Requisitos
+
+- Docker Desktop
+- Docker Compose
+- Git
+
+### Configuración
+
+1. Clonar el repositorio.
+2. Copiar `.env.example` como `.env`.
+3. Configurar contraseñas únicas para los tres roles de PostgreSQL.
+4. Construir e iniciar los servicios.
+
+```bash
+docker compose up -d --build
+```
+
+5. Aplicar las migraciones.
+
+```bash
+docker compose run --rm migrate alembic upgrade head
+```
+
+### Servicios
+
+| Servicio | Dirección |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:8000 |
+| Swagger UI | http://localhost:8000/docs |
+| PostgreSQL | localhost:5432 |
+
+## Pruebas automatizadas
+
+Las pruebas utilizan una instancia aislada de PostgreSQL,
+independiente del entorno de desarrollo.
+
+```bash
+docker compose --profile test run --rm tests
+```
+
+### Resultados de la Fase 0
+
+| Categoría | Pruebas aprobadas |
+|---|---:|
+| Conexión | 5 |
+| Equipos | 6 |
+| Partidos | 9 |
+| Estadísticas | 12 |
+| Espacios de trabajo | 3 |
+| Transacciones | 3 |
+| Total | 38 |
+
+## Roadmap
+
+- [x] Fase 0 — Infraestructura y modelo relacional
+- [ ] Fase 1 — Arquitectura base del backend y frontend
+- [ ] Fase 2 — CRUD de equipos y logos
+- [ ] Fase 3 — Registro de partidos
+- [ ] Fase 4 — Motor estadístico SQL
+- [ ] Fase 5 — Módulo de enfrentamientos
+- [ ] Fase 6 — Visualización de datos
+- [ ] Fase 7 — Optimización y rendimiento
+- [ ] Fase 8 — Despliegue en producción
+
+## Autor
+
+Matias Ramirez — Estudiante de Tecnología en Desarrollo de Software.
