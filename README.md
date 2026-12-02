@@ -6,7 +6,12 @@ conceptos avanzados de bases de datos relacionales.
 
 ## Estado del proyecto
 
-En desarrollo — Fase 0 completada.
+Fase 1 completada y validada en el entorno local. Inicio consulta el catálogo de espacios de trabajo
+con React, TanStack Query y FastAPI. El menú incluye las páginas previstas
+para equipos, competiciones, partidos y comparaciones. El tema inicial es
+negro y dorado, con bordes suaves y una variante clara seleccionable.
+La siguiente fase es la gestión de equipos, logos y competiciones.
+Véase el [informe de cierre y las fases pendientes](docs/PROJECT_STATUS.md).
 
 ## Tecnologías
 
@@ -155,8 +160,8 @@ docker compose --profile test run --rm tests
 ## Roadmap
 
 - [x] Fase 0 — Infraestructura y modelo relacional
-- [ ] Fase 1 — Arquitectura base del backend y frontend
-- [ ] Fase 2 — CRUD de equipos y logos
+- [x] Fase 1 - Arquitectura base del backend y frontend
+- [ ] Fase 2 - CRUD de equipos y competiciones, y carga de logos
 - [ ] Fase 3 — Registro de partidos
 - [ ] Fase 4 — Motor estadístico SQL
 - [ ] Fase 5 — Módulo de enfrentamientos

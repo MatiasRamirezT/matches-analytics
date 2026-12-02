@@ -1,9 +1,13 @@
-from fastapi import FastAPI, HTTPException
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+import logging
 
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeoutError
+from starlette.routing import NoMatchFound
+
+from app.api.v1 import router
 from app.core.config import settings
-from app.db.session import engine
 
 
 app = FastAPI(
@@ -11,33 +15,28 @@ app = FastAPI(
     description="API REST para el análisis estadístico de fútbol.",
     version=settings.APP_VERSION,
 )
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_methods=["GET"],
+)
+app.include_router(router)
 
 
-@app.get("/api/v1/health")
-def health_check():
-    return {
-        "status": "ok",
-        "service": "matches-analytics-api",
-        "version": settings.APP_VERSION,
-    }
-
-
-@app.get("/api/v1/health/database")
-def database_health_check():
-    try:
-        with engine.connect() as connection:
-            result = connection.execute(
-                text("SELECT current_database(), current_user")
-            ).one()
-
-        return {
-            "status": "ok",
-            "database": result[0],
-            "user": result[1],
-        }
-
-    except SQLAlchemyError:
-        raise HTTPException(
-            status_code=503,
-            detail="Database connection unavailable",
-        )
+@app.exception_handler(OperationalError)
+@app.exception_handler(PoolTimeoutError)
+async def database_unavailable(request: Request, exc: Exception) -> JSONResponse:
+    route = request.scope.get("route")
+    path = getattr(route, "path", "API")
+    if route is not None:
+        try:
+            # La resolución por nombre incluye los prefijos de los routers.
+            path = request.app.url_path_for(route.name)
+        except NoMatchFound:
+            # En rutas parametrizadas se registra la plantilla sin valores.
+            pass
+    logging.getLogger(__name__).warning(
+        "Base de datos no disponible en %s (%s)",
+        path, type(exc).__name__,
+    )
+    return JSONResponse(status_code=503, content={"detail": "Database connection unavailable"})
