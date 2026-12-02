@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -6,6 +8,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Matches Analytics API"
     APP_VERSION: str = "0.1.0"
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    LOGO_DIR: Path = Path("uploads/logos")
 
     DB_HOST: str = "db"
     DB_PORT: int = 5432

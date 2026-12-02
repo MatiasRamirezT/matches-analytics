@@ -6,9 +6,10 @@ const catalogSchema = z.array(z.object({
   created_at: z.iso.datetime({ offset: true }),
 }))
 
+export const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
+
 export async function fetchWorkspaces(signal: AbortSignal) {
-  const base = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
-  const response = await fetch(`${base}/workspaces`, {
+  const response = await fetch(`${apiBase}/workspaces`, {
     signal,
     headers: { Accept: 'application/json' },
   })

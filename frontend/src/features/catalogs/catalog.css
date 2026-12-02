@@ -1,0 +1,28 @@
+.catalog-manager { display: grid; gap: 1.2rem; }
+.catalog-manager label { display: grid; gap: .35rem; color: var(--muted); }
+.catalog-manager input:not([type=file]), .workspace-select select {
+  width: 100%; min-width: 0; min-height: 44px; padding: .55rem .85rem;
+  border: 1px solid var(--rule); border-radius: .65rem; background: var(--surface); color: var(--text);
+}
+.workspace-select { width: min(100%, 21rem); }
+.name-form, .actions, .identity { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; }
+.name-form { align-items: end; margin-top: 1rem; }
+.name-form label { flex: 1 1 15rem; }
+.catalog-manager button, .catalog-manager .file-action {
+  display: inline-flex; align-items: center; justify-content: center; position: relative;
+  padding: .55rem .9rem; min-height: 44px; border-radius: .65rem;
+  border: 1px solid var(--rule); color: var(--text); transition: background 180ms ease;
+}
+.catalog-manager button:hover, .file-action:hover { background: var(--gold-wash); }
+.catalog-manager button.primary { background: #e1c28a; color: #211a10; font-weight: 600; }
+.catalog-manager .panel > p, .confirm p { margin-top: .7rem; }
+.catalog-manager .hint { color: var(--muted); font-size: .9rem; }
+.record { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between;
+  padding-block: 1rem; gap: .8rem; margin-top: .75rem; border-top: 1px solid var(--rule); }
+.identity { min-width: 0; } .identity strong { overflow-wrap: anywhere; }
+.identity img { width: 44px; height: 44px; object-fit: contain; }
+.file-action input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.file-action:focus-within, .catalog-manager :is(input,select):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.confirm { width: 100%; }
+.confirm button { margin: .5rem .5rem 0 0; }
+.feedback { border-left: 3px solid var(--gold); padding: .5rem 1rem; }

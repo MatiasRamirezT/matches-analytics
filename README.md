@@ -10,8 +10,10 @@ Fase 1 completada y validada en el entorno local. Inicio consulta el catálogo d
 con React, TanStack Query y FastAPI. El menú incluye las páginas previstas
 para equipos, competiciones, partidos y comparaciones. El tema inicial es
 negro y dorado, con bordes suaves y una variante clara seleccionable.
-La siguiente fase es la gestión de equipos, logos y competiciones.
-Véase el [informe de cierre y las fases pendientes](docs/PROJECT_STATUS.md).
+La Fase 2 está completada y validada en el entorno local. Desde Equipos y Competiciones
+se pueden gestionar registros por espacio. Los escudos se cargan en Equipos.
+Véanse el [informe de cierre de la Fase 1](docs/PROJECT_STATUS.md) y
+las [rutas y comprobaciones de la Fase 2](docs/FASE_2.md).
 
 ## Tecnologías
 
@@ -161,7 +163,7 @@ docker compose --profile test run --rm tests
 
 - [x] Fase 0 — Infraestructura y modelo relacional
 - [x] Fase 1 - Arquitectura base del backend y frontend
-- [ ] Fase 2 - CRUD de equipos y competiciones, y carga de logos
+- [x] Fase 2 - CRUD de equipos y competiciones, y carga de logos
 - [ ] Fase 3 — Registro de partidos
 - [ ] Fase 4 — Motor estadístico SQL
 - [ ] Fase 5 — Módulo de enfrentamientos

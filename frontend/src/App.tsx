@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import WorkspaceCatalog from './features/workspaces/WorkspaceCatalog'
+import CatalogPage from './features/catalogs/CatalogPage'
 import './App.css'
 
 const pages = [
-  { path: '/', label: 'Inicio', title: 'Espacios de trabajo', pending: '' },
-  { path: '/equipos', label: 'Equipos', title: 'Equipos', pending: 'El registro de equipos y sus escudos estará disponible en la fase 2.' },
-  { path: '/competiciones', label: 'Competiciones', title: 'Competiciones', pending: 'La gestión de competiciones estará disponible en la fase 2.' },
+  { path: '/', label: 'Inicio', title: 'Espacios de trabajo', content: <WorkspaceCatalog /> },
+  { path: '/equipos', label: 'Equipos', title: 'Equipos', content: <CatalogPage kind="teams" /> },
+  { path: '/competiciones', label: 'Competiciones', title: 'Competiciones', content: <CatalogPage kind="competitions" /> },
   { path: '/partidos', label: 'Partidos', title: 'Partidos', pending: 'El registro de partidos y estadísticas estará disponible en la fase 3.' },
   { path: '/comparaciones', label: 'Comparaciones', title: 'Comparar equipos', pending: 'La comparación de promedios como local y visitante estará disponible en la fase 5.' },
 ]
@@ -64,7 +65,7 @@ export default function App() {
                 <PageHeading title={page.title} />
                 {page.pending
                   ? <section className="panel pending"><h2>En desarrollo</h2><p>{page.pending}</p></section>
-                  : <WorkspaceCatalog />}
+                  : page.content}
               </>
             } />
           ))}
