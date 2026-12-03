@@ -10,7 +10,7 @@ export function catalogUrl(kind: CatalogKind, workspace: number, suffix = '') {
   return `${apiBase}/${kind}${suffix}?workspace_id=${workspace}`
 }
 
-async function request(url: string, options: RequestInit) {
+export async function request(url: string, options: RequestInit) {
   const response = await fetch(url, options)
   if (!response.ok) {
     const error = await response.json().catch(() => null)

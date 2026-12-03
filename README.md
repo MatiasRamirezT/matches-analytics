@@ -15,6 +15,11 @@ se pueden gestionar registros por espacio. Los escudos se cargan en Equipos.
 Véanse el [informe de cierre de la Fase 1](docs/PROJECT_STATUS.md) y
 las [rutas y comprobaciones de la Fase 2](docs/FASE_2.md).
 
+La Fase 3 incorpora el registro de partidos por espacio con fecha, competición,
+marcador y estadísticas opcionales. El guardado es transaccional y la interfaz
+comprueba la versión del registro antes de editarlo o borrarlo.
+Consulta las [reglas y pruebas de la Fase 3](docs/FASE_3.md).
+
 ## Tecnologías
 
 ### Frontend

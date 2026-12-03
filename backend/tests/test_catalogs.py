@@ -2,35 +2,9 @@ from io import BytesIO
 
 import pytest
 from fastapi import HTTPException
-from fastapi.testclient import TestClient
 from PIL import Image
-from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.db.session import get_db
-from app.main import app
 from app.storage.logos import MAX_BYTES, normalize_logo
-
-
-@pytest.fixture
-def client(db_session, secondary_workspace_id, tmp_path, monkeypatch):
-    monkeypatch.setattr(settings, "LOGO_DIR", tmp_path)
-    # Los commits de las rutas liberan savepoints dentro de la transacción
-    # externa de la prueba. db_session revierte también esas escrituras.
-    connection = db_session.connection()
-
-    def isolated_db():
-        with Session(bind=connection, join_transaction_mode="create_savepoint", expire_on_commit=False) as session:
-            yield session
-
-    app.dependency_overrides[get_db] = isolated_db
-    try:
-        with TestClient(app) as http:
-            yield http
-    finally:
-        del app.dependency_overrides[get_db]
-        # Liberar las referencias antes de que el migrador limpie el segundo espacio.
-        db_session.rollback()
 
 
 def image_bytes(fmt="PNG"):
