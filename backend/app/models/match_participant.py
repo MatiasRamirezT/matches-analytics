@@ -1,6 +1,7 @@
 from sqlalchemy import (
     CheckConstraint,
     ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     UniqueConstraint,
@@ -39,6 +40,7 @@ class MatchParticipant(Base):
     )
 
     __table_args__ = (
+        Index("ix_match_participants_team_id_side", "team_id", "side"),
         ForeignKeyConstraint(
             ["workspace_id", "match_id"],
             [

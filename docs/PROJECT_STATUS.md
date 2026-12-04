@@ -1,5 +1,13 @@
 # Matches Analytics · Estado del proyecto
 
+## Fase 7 · Experimento de rendimiento
+
+Matias ejecutó el benchmark con dos ligas y 16 000 partidos en PostgreSQL 17.12. Se revisaron los 30 planes del informe. El índice por equipo y condición redujo la mediana del historial directo de 2,550 a 0,215 ms. Las tres consultas conservaron sus resultados. La revisión Alembic `4e91ad7c13b2` incorpora el índice y el perfil Compose `benchmark` permite repetir el experimento en una base aislada. La fase siguiente es la 8, despliegue y prueba de respaldo y restauración.
+
+[Ejecutar e interpretar el benchmark de la Fase 7](FASE_7.md)
+
+La ejecución final de Matias en `db_test` aprobó las 97 pruebas del backend en 3,84 s. Pytest informó una advertencia de deprecación de Starlette por el uso de `httpx` con `TestClient`. Con este resultado queda resuelta también la verificación de PostgreSQL pendiente desde la Fase 4.
+
 ## Fase 6 · Visualización de datos
 
 Al elegir dos equipos aparecen tres gráficos de Recharts. Los datos proceden de las dos consultas de comparación e historial de la Fase 4. El navegador carga el código de gráficos cuando hay resultados. Las tablas conservan los valores individuales y el tamaño de muestra de cada promedio.

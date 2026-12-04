@@ -31,27 +31,31 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
-    connectable = create_engine(
-        settings.database_url,
-        poolclass=pool.NullPool,
+def migrate_connection(connection) -> None:
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        include_schemas=True,
+        version_table_schema="analytics",
+        compare_type=True,
+        compare_server_default=True,
     )
+    with context.begin_transaction():
+        context.run_migrations()
 
-    with connectable.connect() as connection:
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-            include_schemas=True,
-            version_table_schema="analytics",
-            compare_type=True,
-            compare_server_default=True,
-        )
 
-        with context.begin_transaction():
-            context.run_migrations()
+def run_migrations_online() -> None:
+    connection = config.attributes.get("connection")
+    if connection is not None:
+        migrate_connection(connection)
+        return
 
-    connectable.dispose()
-
+    connectable = create_engine(settings.database_url, poolclass=pool.NullPool)
+    try:
+        with connectable.connect() as connection:
+            migrate_connection(connection)
+    finally:
+        connectable.dispose()
 
 if context.is_offline_mode():
     run_migrations_offline()

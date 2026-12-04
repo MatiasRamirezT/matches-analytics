@@ -92,7 +92,7 @@ services:
 
     command: ["alembic", "upgrade", "head"]
 
-  db_test:
+  db_test: &isolated_postgres
     image: postgres:17
 
     environment:
@@ -142,6 +142,26 @@ services:
       - test
 
     command: ["python", "-m", "pytest", "-v"]
+
+  db_bench:
+    <<: *isolated_postgres
+    profiles: [benchmark]
+
+  benchmark:
+    build: ./backend
+    profiles: [benchmark]
+    environment:
+      DB_HOST: db_bench
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backend:/app:ro
+      - ./backups/benchmark:/results
+    depends_on:
+      db_bench:
+        condition: service_healthy
+    command: ["python", "-m", "scripts.benchmark_analytics"]
 
 volumes:
   postgres_data:

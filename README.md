@@ -176,10 +176,10 @@ docker compose --profile test run --rm tests
 - [x] Fase 1 - Arquitectura base del backend y frontend
 - [x] Fase 2 - CRUD de equipos y competiciones, y carga de logos
 - [x] Fase 3 — Registro de partidos
-- [ ] Fase 4 — Motor SQL y acceso público implementados. Pendiente la suite completa en PostgreSQL.
+- [x] Fase 4 — Motor SQL y acceso público validados en la suite de PostgreSQL.
 - [x] Fase 5 — Comparador en portada y acceso directo del propietario
 - [x] Fase 6 — Barras de promedios, radar de métricas compartidas y evolución de goles en los cruces directos
-- [ ] Fase 7 — Optimización y rendimiento
+- [x] Fase 7 — [Rendimiento SQL medido en PostgreSQL 17](docs/FASE_7.md). Índice por equipo y condición incorporado a Alembic.
 - [ ] Fase 8 — Despliegue en producción
 
 ## Autor
