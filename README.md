@@ -24,6 +24,8 @@ La Fase 4 incorpora una comparativa pública, promedios por condición e histori
 La edición de equipos, escudos, competiciones, partidos y valores estadísticos requiere la clave del propietario.
 Consulta el [informe con la configuración y el arranque de la Fase 4](docs/FASE_4.md).
 
+En la Fase 5, la portada abre directamente el comparador. Pulsa las tarjetas Local y Visitante para elegir dos equipos del espacio público. Tras la selección aparecen los filtros, los promedios con sus muestras, las coincidencias y el historial directo. El propietario accede a las herramientas de edición mediante una dirección independiente y su clave.
+
 ## Tecnologías
 
 ### Frontend
@@ -175,7 +177,7 @@ docker compose --profile test run --rm tests
 - [x] Fase 2 - CRUD de equipos y competiciones, y carga de logos
 - [x] Fase 3 — Registro de partidos
 - [ ] Fase 4 — Motor SQL y acceso público implementados. Pendiente la suite completa en PostgreSQL.
-- [ ] Fase 5 — Módulo de enfrentamientos
+- [x] Fase 5 — Comparador en portada y acceso directo del propietario
 - [ ] Fase 6 — Visualización de datos
 - [ ] Fase 7 — Optimización y rendimiento
 - [ ] Fase 8 — Despliegue en producción

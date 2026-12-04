@@ -1,4 +1,41 @@
 .filters .match-columns, .filters label, .comparison h3 { margin-top: 1rem; }
+.match-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 13rem));
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.25rem, 10vw, 9rem);
+  padding: clamp(2rem, 6vw, 5rem) clamp(.75rem, 4vw, 3rem);
+  min-height: clamp(17rem, 36vw, 28rem);
+  border: 1px solid var(--rule);
+  border-radius: 1rem;
+  background: linear-gradient(90deg, transparent calc(50% - .5px), var(--rule) 50%, transparent calc(50% + .5px)), var(--side);
+}
+.match-board::before {
+  content: ''; position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: clamp(1rem, 5vw, 4rem); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--rule);
+}
+.comparison .team-card {
+  position: relative; display: grid; grid-template-rows: auto 1fr auto; place-items: center;
+  width: 100%; min-width: 0; aspect-ratio: 4 / 5; padding: clamp(.6rem, 2vw, 1.5rem);
+  border: 1px solid var(--rule); border-radius: 1rem;
+  color: var(--gold); background: linear-gradient(155deg, var(--surface) 40%, var(--gold-wash));
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.team-card:focus-within { outline: 2px solid var(--gold); outline-offset: 4px; }
+@media (hover: hover) {
+  .team-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+}
+.team-role { font: 500 clamp(1.15rem, 2.7vw, 2rem) var(--serif); }
+.team-choice { color: var(--text); text-align: center; font-size: clamp(.78rem, 1.3vw, 1rem); overflow-wrap: anywhere; }
+.team-symbol { display: grid; place-items: center; width: min(58%, 5rem); aspect-ratio: 1; font: 2.6rem var(--serif); }
+.team-symbol img { width: 100%; height: 100%; object-fit: contain; }
+.add-team { width: 72%; aspect-ratio: 1; background:
+  linear-gradient(var(--gold), var(--gold)) center / 2px 100% no-repeat,
+  linear-gradient(var(--gold), var(--gold)) center / 100% 2px no-repeat; }
+.team-card select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.team-card select:disabled { cursor: default; }
 .comparison select, .owner-access input, .catalog-manager select {
   min-height: 44px; max-width: 100%; padding: .5rem; border: 1px solid var(--rule);
   border-radius: .65rem; background: var(--surface); color: var(--text);
@@ -8,7 +45,7 @@
 .comparison :is(th, td) { text-align: start; padding: .65rem .4rem; border-bottom: 1px solid var(--rule); }
 .comparison small { display: block; color: var(--muted); }
 .comparison h3 { color: var(--gold); font-weight: 600; }
-.owner-access summary { cursor: pointer; padding: .6rem 0; color: var(--muted); }
+.owner-access { max-width: 26rem; }
 .owner-access form, .owner-access label { display: grid; gap: .5rem; }
 .owner-access input { width: 100%; }
 .owner-access button { padding: .5rem; border-radius: .65rem; background: var(--gold-wash); }

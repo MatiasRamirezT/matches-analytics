@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchWorkspaces } from '../../api/workspaces'
-import { listCatalog } from '../../api/catalogs'
+import { catalogUrl, listCatalog } from '../../api/catalogs'
+import type { CatalogItem } from '../../api/catalogs'
+import TeamLogo from '../catalogs/TeamLogo'
 import { fetchComparison, fetchEncounters } from '../../api/analytics'
 import type { Metric, SideFilter } from '../../api/analytics'
 import './comparison.css'
@@ -24,9 +26,34 @@ export default function ComparisonPage() {
   const active = spaces.data.find(item => item.id === selected) ?? spaces.data[0]
   if (!active) return <p className="panel">Todavía no hay espacios de trabajo.</p>
   return <div className="catalog-manager comparison">
-    <label className="workspace-select">Espacio de trabajo<select value={active.id} onChange={e => setSelected(Number(e.target.value))}>
-      {spaces.data.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+    {spaces.data.length > 1 && <label className="workspace-select">Espacio de trabajo<select value={active.id} onChange={e => setSelected(Number(e.target.value))}>
+      {spaces.data.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
     <Compare key={active.id} workspace={active.id} /></div>
+}
+
+type PickerProps = {
+  roleName: 'Local' | 'Visitante'
+  teams: CatalogItem[]
+  selected?: CatalogItem
+  opponent?: CatalogItem
+  onSelect: (id: number) => void
+}
+
+function TeamPicker({ roleName, teams, selected, opponent, onSelect }: PickerProps) {
+  return <label className="team-card">
+    <span className="team-role">{roleName}</span>
+    <span className="team-symbol" aria-hidden="true">
+      {selected?.logo_path ? <TeamLogo key={selected.logo_path}
+        url={catalogUrl('teams', selected.workspace_id, '/' + selected.id + '/logo') + '&v=' + encodeURIComponent(selected.logo_path)} />
+        : selected ? selected.name.slice(0, 1).toUpperCase() : <span className="add-team" />}
+    </span>
+    <span className="team-choice">{selected?.name ?? 'Elegir equipo'}</span>
+    <select aria-label={'Equipo ' + roleName.toLowerCase()} value={selected?.id ?? ''} disabled={!teams.length}
+      onChange={event => onSelect(Number(event.target.value))}>
+      <option value="">{selected ? 'Quitar selección' : 'Elegir equipo'}</option>
+      {teams.map(team => <option key={team.id} value={team.id} disabled={team.id === opponent?.id}>{team.name}</option>)}
+    </select>
+  </label>
 }
 
 function Compare({ workspace }: { workspace: number }) {
@@ -37,8 +64,8 @@ function Compare({ workspace }: { workspace: number }) {
   const [secondSide, setSecondSide] = useState<SideFilter>('AWAY')
   const [lastN, setLastN] = useState('')
   const items = teams.data ?? []
-  const first = items.find(t => t.id === firstId) ?? items[0]
-  const second = items.find(t => t.id === secondId && t.id !== first?.id) ?? items.find(t => t.id !== first?.id)
+  const first = items.find(t => t.id === firstId)
+  const second = items.find(t => t.id === secondId && t.id !== first?.id)
   const result = useQuery({
     queryKey: ['comparison', workspace, first?.id, second?.id, firstSide, secondSide, lastN], enabled: !!first && !!second,
     queryFn: ({ signal }) => fetchComparison(workspace, first!.id, second!.id, firstSide, secondSide, lastN, signal),
@@ -49,18 +76,16 @@ function Compare({ workspace }: { workspace: number }) {
   })
   if (teams.isError) return <p role="alert">No se pudieron cargar los equipos. <button onClick={() => void teams.refetch()}>Reintentar</button></p>
   if (!teams.data) return <p role="status">Cargando equipos.</p>
-  if (!first || !second) return <p className="panel">Se necesitan dos equipos en este espacio para comparar.</p>
-  const a = first, b = second
-  function selectTeam(position: number, id: number) {
-    if (position === 0) { setFirst(id); setSecond(id === b.id ? a.id : b.id) }
-    else { setSecond(id); setFirst(id === a.id ? b.id : a.id) }
-  }
   return <>
-    <section className="panel filters"><h2>Seleccionar equipos</h2>
-      <div className="match-columns">{[first, second].map((team, i) => <div key={i}>
-        <label>Equipo {i === 0 ? 'A' : 'B'}<select value={team.id} onChange={e => selectTeam(i, Number(e.target.value))}>
-          {items.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-        <label>Condición {i === 0 ? 'A' : 'B'}<select value={i === 0 ? firstSide : secondSide}
+    <section className="match-board" aria-label="Seleccionar equipos">
+      <TeamPicker roleName="Local" teams={items} selected={first} opponent={second} onSelect={setFirst} />
+      <TeamPicker roleName="Visitante" teams={items} selected={second} opponent={first} onSelect={setSecond} />
+    </section>
+    {items.length < 2 && <p role="status">Se necesitan dos equipos en este espacio para comparar.</p>}
+    {first && second && <>
+    <section className="panel filters"><h2>Filtros de comparación</h2>
+      <div className="match-columns">{[first, second].map((team, i) => <div key={team.id}>
+        <label>Condición de {team.name}<select value={i === 0 ? firstSide : secondSide}
           onChange={e => (i === 0 ? setFirstSide : setSecondSide)(e.target.value as SideFilter)}>
           <option value="HOME">Local</option><option value="AWAY">Visitante</option><option value="ALL">General</option></select></label>
       </div>)}</div>
@@ -85,5 +110,6 @@ function Compare({ workspace }: { workspace: number }) {
           <strong>{h.first_side === 'HOME' ? first.name : second.name} {h.first_side === 'HOME' ? h.first_goals : h.second_goals}
             {' – '}{h.first_side === 'HOME' ? h.second_goals : h.first_goals} {h.first_side === 'HOME' ? second.name : first.name}</strong></li>)}</ul>}
     </section>
+    </>}
   </>
 }

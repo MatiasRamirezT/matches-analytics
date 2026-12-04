@@ -33,7 +33,7 @@ docker compose --profile migration run --rm migrate
 docker compose up -d --build backend frontend
 ```
 
-Abre `http://localhost:5173`. En **Acceso del propietario** introduce la clave para editar. En **Partidos → Añadir métrica al catálogo global** puedes registrar, por ejemplo, un conteo de pases clave. Al guardar la definición aparece una nueva entrada opcional por equipo en el formulario del partido. El límite de las métricas porcentuales es 100. Puedes corregir los valores desde **Partidos → Editar**.
+Desde la Fase 5, introduce la clave en la dirección de acceso del propietario para abrir las herramientas de edición. En **Partidos → Añadir métrica al catálogo global** puedes registrar, por ejemplo, un conteo de pases clave. Al guardar la definición aparece una nueva entrada opcional por equipo en el formulario del partido. El límite de las métricas porcentuales es 100. Puedes corregir los valores desde **Partidos → Editar**.
 
 La clave permanece en memoria durante la sesión de la pestaña. Salir de edición limpia la caché de consultas y vuelve a cargar los datos públicos. Recargar la página también cierra la edición. Para sustituir la clave, actualiza la variable del servidor y recrea el servicio backend.
 

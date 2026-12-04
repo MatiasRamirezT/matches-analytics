@@ -22,12 +22,14 @@ afterEach(() => {
 
 it('navega a la comparación pública sin equipos disponibles', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])))
-  renderCatalog()
+  renderCatalog('/comparaciones')
   await screen.findByText('Todavía no hay espacios de trabajo.')
   const link = screen.getByRole('link', { name: 'Comparaciones' })
-  fireEvent.click(link)
   expect(screen.getByRole('heading', { name: 'Comparar equipos' })).toBeDefined()
   expect(link.getAttribute('aria-current')).toBe('page')
+  expect(screen.queryByRole('link', { name: 'Inicio' })).toBeNull()
+  expect(document.querySelector('a[href*="propietariologin"]')).toBeNull()
+  expect(screen.queryByText('Acceso del propietario')).toBeNull()
   expect(await screen.findByText('Todavía no hay espacios de trabajo.')).toBeDefined()
 })
 
@@ -47,16 +49,17 @@ it('recupera una dirección desconocida con un enlace a inicio', async () => {
   expect(await screen.findByText('Todavía no hay espacios de trabajo.')).toBeDefined()
 })
 
-it('carga los espacios desde la API y muestra sus nombres', async () => {
-  const request = vi.fn().mockResolvedValue(Response.json([
+it('carga los equipos del espacio público desde la portada', async () => {
+  const request = vi.fn().mockResolvedValueOnce(Response.json([
     { id: 42, name: 'Liga distrital', created_at: '2026-11-30T17:00:00Z' },
-  ]))
+  ])).mockResolvedValueOnce(Response.json([]))
   vi.stubGlobal('fetch', request)
   renderCatalog()
   expect(screen.getByRole('status').textContent).toMatch(/Cargando/)
-  expect(await screen.findByText('Liga distrital')).toBeDefined()
+  expect(await screen.findByText('Se necesitan dos equipos en este espacio para comparar.')).toBeDefined()
   expect(request).toHaveBeenCalledWith('/api/v1/workspaces', expect.objectContaining({ signal: expect.anything() }))
-  expect(screen.getByText('1 espacio')).toBeDefined()
+  expect(request).toHaveBeenCalledWith('/api/v1/teams?workspace_id=42', expect.objectContaining({ signal: expect.anything() }))
+  expect(screen.queryByRole('heading', { name: 'Catálogo' })).toBeNull()
 })
 
 it('muestra un catálogo vacío', async () => {

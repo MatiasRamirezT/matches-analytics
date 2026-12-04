@@ -1,5 +1,15 @@
 # Matches Analytics · Estado del proyecto
 
+## Fase 5 · Portada de enfrentamientos
+
+La ruta principal presenta dos tarjetas de selección manual, Local y Visitante. La dirección anterior de Comparaciones redirige a la portada. Cada tarjeta abre el selector de equipos con ratón, teclado o pantalla táctil. Al seleccionar dos equipos distintos se cargan los promedios y los cruces directos. Cambiar o quitar una selección actualiza la vista.
+
+El formulario de propietario tiene una ruta independiente, sin enlace en el menú. Una respuesta 204 de la API abre Equipos con las herramientas de gestión habilitadas. Salir descarta el token de la pestaña, limpia la caché y vuelve a la portada pública.
+
+El frontend pasó sus 15 pruebas, la compilación de producción y ESLint. Se comprobaron la selección vacía inicial, la exclusión del mismo equipo, el cambio de filtros, una clave rechazada, la entrada a edición y la salida. Docker denegó el acceso al motor durante la revisión de esta fase. La siguiente fase del plan corresponde a los gráficos con Recharts.
+
+## Estado al entregar la Fase 4
+
 La Fase 3 está registrada en el commit `f281511`. La Fase 4 incorpora el motor SQL, la consulta pública de un espacio y la edición por el propietario. Pasaron 15 pruebas del frontend y 42 del backend independientes de PostgreSQL. La aceptación de la Fase 4 queda pendiente de ejecutar las 94 pruebas del backend en `db_test`. La selección de equipos y el historial directo de la Fase 5 ya tienen una primera interfaz. Los gráficos, las mediciones de rendimiento y el despliegue corresponden a las fases 6, 7 y 8.
 
 [Operación y pruebas de la Fase 4](FASE_4.md) · [Registro de partidos de la Fase 3](FASE_3.md) · [Catálogos de la Fase 2](FASE_2.md)

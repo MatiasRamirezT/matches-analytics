@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
 import App from '../../App'
@@ -31,21 +31,29 @@ function open(path: string) {
 }
 
 it('permite cambiar equipos y muestras como visitante', async () => {
-  const request = open('/comparaciones')
+  const request = open('/')
+  const home = await screen.findByRole('combobox', { name: 'Equipo local' })
+  const away = screen.getByRole('combobox', { name: 'Equipo visitante' })
+  expect(home).toHaveProperty('value', '')
+  expect(away).toHaveProperty('value', '')
+  fireEvent.change(home, { target: { value: '1' } })
+  expect(within(away).getByRole('option', { name: 'Norte' })).toHaveProperty('disabled', true)
+  expect(request.mock.calls.some(([url]) => url.includes('/analytics/'))).toBe(false)
+  fireEvent.change(away, { target: { value: '2' } })
   expect(await screen.findByText('1 partido · muy pequeña')).toBeDefined()
   expect(screen.getByText('Sin dato')).toBeDefined()
-  fireEvent.change(screen.getByLabelText('Equipo B'), { target: { value: '3' } })
-  fireEvent.change(screen.getByLabelText('Condición A'), { target: { value: 'ALL' } })
+  fireEvent.change(away, { target: { value: '3' } })
+  fireEvent.change(screen.getByLabelText('Condición de Norte'), { target: { value: 'ALL' } })
   fireEvent.change(screen.getByLabelText('Partidos por equipo'), { target: { value: '5' } })
   await waitFor(() => expect(request.mock.calls.some(([url]) => url.includes('first=1&second=3&first_side=ALL&second_side=AWAY&last_n=5'))).toBe(true))
   expect(request.mock.calls.every(([, opts]) => !opts?.method && !new Headers(opts?.headers).has('Authorization'))).toBe(true)
+  fireEvent.change(home, { target: { value: '' } })
+  expect(screen.queryByRole('heading', { name: 'Promedios por partido' })).toBeNull()
 })
 
 it('habilita la edición solo tras validar la clave y descarta los datos privados al salir', async () => {
-  open('/equipos')
-  await screen.findByText('Norte')
+  open('/propietariologin')
   expect(screen.queryByRole('button', { name: 'Crear equipo' })).toBeNull()
-  fireEvent.click(screen.getByText('Acceso del propietario'))
   const key = screen.getByLabelText('Clave del propietario')
   fireEvent.change(key, { target: { value: 'incorrecta' } })
   fireEvent.click(screen.getByRole('button', { name: 'Entrar a edición' }))
@@ -55,7 +63,7 @@ it('habilita la edición solo tras validar la clave y descarta los datos privado
   expect(await screen.findByRole('button', { name: 'Crear equipo' })).toBeDefined()
   expect(screen.getByRole('option', { name: 'Privado' })).toBeDefined()
   fireEvent.click(screen.getByRole('button', { name: 'Salir de edición' }))
-  await screen.findByText('Norte')
+  await screen.findByRole('combobox', { name: 'Equipo local' })
   expect(screen.queryByRole('option', { name: 'Privado' })).toBeNull()
   expect(screen.queryByRole('button', { name: 'Crear equipo' })).toBeNull()
   fireEvent.click(screen.getByRole('link', { name: 'Partidos' }))
