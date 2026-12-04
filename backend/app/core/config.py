@@ -1,5 +1,6 @@
 import re
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -13,12 +14,15 @@ class Settings(BaseSettings):
     OWNER_TOKEN: SecretStr = SecretStr("")
     PUBLIC_WORKSPACE_ID: int = Field(default=1, gt=0)
     LOGO_DIR: Path = Path("uploads/logos")
+    LOGO_STORAGE: Literal["local", "s3"] = "local"
+    LOGO_BUCKET: str = "escudos"
 
     DB_HOST: str = "db"
     DB_PORT: int = 5432
     DB_NAME: str
     DB_USER: str
     DB_PASSWORD: str
+    DB_SSLMODE: Literal["require", "verify-ca", "verify-full"] | None = None
 
     model_config = SettingsConfigDict(
         hide_input_in_errors=True,
@@ -43,6 +47,7 @@ class Settings(BaseSettings):
             host=self.DB_HOST,
             port=self.DB_PORT,
             database=self.DB_NAME,
+            query={"sslmode": self.DB_SSLMODE} if self.DB_SSLMODE else {},
         )
 
 

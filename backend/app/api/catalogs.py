@@ -11,7 +11,7 @@ from app.db.session import get_db
 from app.models.competition import Competition
 from app.models.team import Team
 from app.models.workspace import Workspace
-from app.storage.logos import discard_logo, managed_path, normalize_logo, store_logo
+from app.storage.logos import discard_logo, normalize_logo, read_logo_bytes, store_logo
 
 
 DB = Annotated[Session, Depends(get_db)]
@@ -146,10 +146,7 @@ def remove_logo(item_id: ItemId, workspace_id: WorkspaceId, db: DB):
 @teams.get("/{item_id}/logo", responses={200: {"content": {"image/png": {}}}}, response_class=Response)
 def read_logo(item_id: ItemId, workspace_id: WorkspaceId, db: DB):
     item = get_item(db, Team, workspace_id, item_id, shared=True)
-    path = managed_path(item.logo_path)
-    if path:
-        try:
-            return Response(path.read_bytes(), media_type="image/png", headers={"Cache-Control": "no-cache"})
-        except FileNotFoundError:
-            pass
-    raise HTTPException(404, "El equipo no tiene un escudo disponible.")
+    try:
+        return Response(read_logo_bytes(item.logo_path), media_type="image/png", headers={"Cache-Control": "no-cache"})
+    except FileNotFoundError:
+        raise HTTPException(404, "El equipo no tiene un escudo disponible.") from None

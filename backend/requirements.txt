@@ -1,4 +1,6 @@
-fastapi
+fastapi==0.165.0
+# La telemetría de esta versión usa la firma de get_logger de OpenTelemetry 1.45.
+opentelemetry-api==1.45.2
 uvicorn[standard]
 sqlalchemy>=2.0,<3.0
 alembic
@@ -9,3 +11,4 @@ python-multipart
 pillow
 pytest
 httpx
+boto3>=1.35,<2

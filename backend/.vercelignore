@@ -1,0 +1,8 @@
+.env*
+.venv/
+uploads/
+backups/
+tests/
+scripts/
+alembic.ini
+__pycache__/
