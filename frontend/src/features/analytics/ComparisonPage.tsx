@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchWorkspaces } from '../../api/workspaces'
 import { catalogUrl, listCatalog } from '../../api/catalogs'
@@ -9,6 +9,8 @@ import type { Metric, SideFilter } from '../../api/analytics'
 import './comparison.css'
 
 const number = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
+const AverageCharts = lazy(() => import('./ComparisonCharts').then(module => ({ default: module.AverageCharts })))
+const EncounterChart = lazy(() => import('./ComparisonCharts').then(module => ({ default: module.EncounterChart })))
 
 function Average({ metric }: { metric: Metric }) {
   if (metric.average === null) return <>Sin dato</>
@@ -63,6 +65,8 @@ function Compare({ workspace }: { workspace: number }) {
   const [firstSide, setFirstSide] = useState<SideFilter>('HOME')
   const [secondSide, setSecondSide] = useState<SideFilter>('AWAY')
   const [lastN, setLastN] = useState('')
+  const [chartView, setChartView] = useState<'bars' | 'radar'>('bars')
+  const [metricCode, setMetricCode] = useState('')
   const items = teams.data ?? []
   const first = items.find(t => t.id === firstId)
   const second = items.find(t => t.id === secondId && t.id !== first?.id)
@@ -95,6 +99,10 @@ function Compare({ workspace }: { workspace: number }) {
     <section className="panel"><h2>Promedios por partido</h2>
       {result.isError ? <p role="alert">No se pudieron cargar los promedios. <button onClick={() => void result.refetch()}>Reintentar</button></p>
       : !result.data ? <p role="status">Calculando promedios.</p> : <>
+        <Suspense fallback={<p role="status">Cargando gráfico.</p>}>
+          <AverageCharts comparison={result.data} firstName={first.name} secondName={second.name}
+            view={chartView} setView={setChartView} code={metricCode} setCode={setMetricCode} />
+        </Suspense>
         <div className="table-scroll"><table><thead><tr><th>Métrica</th><th>{first.name}</th><th>{second.name}</th></tr></thead>
           <tbody>{result.data.first.map((metric, i) => <tr key={metric.code}><th scope="row">{metric.name}</th>
             <td><Average metric={metric} /></td><td><Average metric={result.data.second[i]} /></td></tr>)}</tbody></table></div>
@@ -106,9 +114,12 @@ function Compare({ workspace }: { workspace: number }) {
     <section className="panel"><h2>Enfrentamientos directos</h2><p className="hint">Todos los cruces entre estos equipos, con el local primero.</p>
       {history.isError ? <p role="alert">No se pudo cargar el historial. <button onClick={() => void history.refetch()}>Reintentar</button></p>
         : !history.data ? <p role="status">Cargando historial.</p> : !history.data.length ? <p>Sin enfrentamientos directos registrados.</p>
-        : <ul>{history.data.map(h => <li key={h.match_id} className="record"><time>{h.played_on}</time>
+        : <><Suspense fallback={<p role="status">Cargando gráfico.</p>}>
+          <EncounterChart matches={history.data} firstName={first.name} secondName={second.name} />
+        </Suspense>
+        <ul>{history.data.map(h => <li key={h.match_id} className="record"><time>{h.played_on}</time>
           <strong>{h.first_side === 'HOME' ? first.name : second.name} {h.first_side === 'HOME' ? h.first_goals : h.second_goals}
-            {' – '}{h.first_side === 'HOME' ? h.second_goals : h.first_goals} {h.first_side === 'HOME' ? second.name : first.name}</strong></li>)}</ul>}
+            {' – '}{h.first_side === 'HOME' ? h.second_goals : h.first_goals} {h.first_side === 'HOME' ? second.name : first.name}</strong></li>)}</ul></>}
     </section>
     </>}
   </>

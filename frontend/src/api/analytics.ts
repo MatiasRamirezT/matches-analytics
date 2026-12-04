@@ -12,6 +12,8 @@ const encounters = z.array(z.object({
   first_goals: z.number(), second_goals: z.number(),
 }))
 export type Metric = z.infer<typeof metric>
+export type Comparison = z.infer<typeof comparison>
+export type Encounter = z.infer<typeof encounters>[number]
 
 function pair(workspace: number, first: number, second: number) {
   return new URLSearchParams({ workspace_id: String(workspace), first: String(first), second: String(second) })

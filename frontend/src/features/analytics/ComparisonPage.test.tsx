@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
+// Cargar Recharts durante la importación de la suite separa su coste del tiempo de interacción.
+import './ComparisonCharts'
 import App from '../../App'
 import { setOwnerToken } from '../../api/owner'
 
@@ -18,7 +20,10 @@ function open(path: string) {
     switch (url.pathname.split('/').pop()) {
       case 'session': return new Response(null, { status: owner ? 204 : 401 })
       case 'workspaces': return Response.json(owner ? [...spaces, { ...spaces[0], id: 2, name: 'Privado' }] : spaces)
-      case 'comparison': return Response.json({ first: [metric], second: [{ ...metric, average: null, sample_size: 0 }], coincidences: [] })
+      case 'comparison': {
+        const possession = { ...metric, code: 'possession', name: 'Posesión', unit: 'percent', average: 50, sample_size: 3 }
+        return Response.json({ first: [metric, possession], second: [{ ...metric, average: null, sample_size: 0 }, possession], coincidences: [] })
+      }
       case 'head-to-head': return Response.json([])
       case 'teams': return Response.json(teams)
       default: return Response.json([])
@@ -42,10 +47,19 @@ it('permite cambiar equipos y muestras como visitante', async () => {
   fireEvent.change(away, { target: { value: '2' } })
   expect(await screen.findByText('1 partido · muy pequeña')).toBeDefined()
   expect(screen.getByText('Sin dato')).toBeDefined()
+  const selectMetric = await screen.findByLabelText('Métrica del gráfico')
+  expect(screen.getByText('Sin medición')).toBeDefined()
+  fireEvent.change(selectMetric, { target: { value: 'possession' } })
+  expect(screen.getAllByText('50 % · 3 partidos')).toHaveLength(2)
+  fireEvent.click(screen.getByRole('button', { name: 'Radar' }))
+  expect(screen.getByText(/El radar requiere/)).toBeDefined()
   fireEvent.change(away, { target: { value: '3' } })
   fireEvent.change(screen.getByLabelText('Condición de Norte'), { target: { value: 'ALL' } })
   fireEvent.change(screen.getByLabelText('Partidos por equipo'), { target: { value: '5' } })
   await waitFor(() => expect(request.mock.calls.some(([url]) => url.includes('first=1&second=3&first_side=ALL&second_side=AWAY&last_n=5'))).toBe(true))
+  expect(await screen.findByRole('button', { name: 'Radar' })).toHaveProperty('ariaPressed', 'true')
+  fireEvent.click(screen.getByRole('button', { name: 'Barras' }))
+  expect(screen.getByLabelText('Métrica del gráfico')).toHaveProperty('value', 'possession')
   expect(request.mock.calls.every(([, opts]) => !opts?.method && !new Headers(opts?.headers).has('Authorization'))).toBe(true)
   fireEvent.change(home, { target: { value: '' } })
   expect(screen.queryByRole('heading', { name: 'Promedios por partido' })).toBeNull()

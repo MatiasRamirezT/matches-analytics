@@ -1,0 +1,19 @@
+.comparison { --chart-second: #88b8bb; min-width: 0; }
+:root[data-theme='light'] .comparison { --chart-second: #276873; }
+.comparison > .panel, .comparison-figure { min-width: 0; }
+.comparison-figure { margin: 1.2rem 0; padding: clamp(.75rem, 2vw, 1.5rem); border: 1px solid var(--rule); border-radius: .85rem; background: var(--side); }
+.comparison-figure figcaption { font: 500 1.4rem var(--serif); color: var(--text); }
+.chart-controls, .chart-key, .chart-readings { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.2rem; margin-block: .9rem; }
+.chart-controls { justify-content: space-between; }
+.chart-controls label, .chart-controls select { max-width: 100%; min-width: 0; }
+.chart-switch { display: inline-flex; gap: .25rem; }
+.chart-switch button[aria-pressed='true'] { background: var(--gold-wash); border-color: var(--gold); color: var(--gold); }
+.chart-key li { display: flex; align-items: center; gap: .5rem; overflow-wrap: anywhere; font-size: .9rem; }
+.chart-key i { flex: none; width: .8rem; height: .8rem; border-radius: 50%; background: var(--gold); }
+.chart-key li + li i { background: var(--chart-second); border-radius: 2px; }
+.chart-readings { margin-bottom: 0; align-items: flex-start; }
+.chart-readings div { min-width: 0; flex: 1 1 7rem; overflow-wrap: anywhere; }
+.chart-readings dt { color: var(--muted); font-size: .85rem; }
+.chart-readings dt::before { content: ''; display: inline-block; width: .7rem; height: .7rem; margin-right: .45rem; background: var(--gold); border-radius: 50%; }
+.chart-readings div + div dt::before { background: var(--chart-second); border-radius: 2px; }
+.chart-readings dd { font-variant-numeric: tabular-nums; }

@@ -178,7 +178,7 @@ docker compose --profile test run --rm tests
 - [x] Fase 3 — Registro de partidos
 - [ ] Fase 4 — Motor SQL y acceso público implementados. Pendiente la suite completa en PostgreSQL.
 - [x] Fase 5 — Comparador en portada y acceso directo del propietario
-- [ ] Fase 6 — Visualización de datos
+- [x] Fase 6 — Barras de promedios, radar de métricas compartidas y evolución de goles en los cruces directos
 - [ ] Fase 7 — Optimización y rendimiento
 - [ ] Fase 8 — Despliegue en producción
 

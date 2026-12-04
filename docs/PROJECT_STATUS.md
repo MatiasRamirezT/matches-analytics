@@ -1,5 +1,19 @@
 # Matches Analytics · Estado del proyecto
 
+## Fase 6 · Visualización de datos
+
+Al elegir dos equipos aparecen tres gráficos de Recharts. Los datos proceden de las dos consultas de comparación e historial de la Fase 4. El navegador carga el código de gráficos cuando hay resultados. Las tablas conservan los valores individuales y el tamaño de muestra de cada promedio.
+
+| Gráfico | Qué representa | Cómo leerlo |
+|---|---|---|
+| Barras | Una métrica del catálogo, incluidas las personalizadas | Usa la unidad original y los filtros de condición y últimos N. Los porcentajes tienen una escala de 0 a 100. El texto inferior distingue un cero registrado de una medición ausente. |
+| Radar | Hasta seis métricas con datos en ambos equipos | Cada eje usa el mayor promedio de la pareja como referencia de 100. Dos ceros quedan en el centro. El radar requiere tres ejes comparables. Un valor mayor en goles en contra significa más goles recibidos. |
+| Goles en los últimos cruces | Hasta diez partidos directos, del más antiguo al más reciente | Cada serie representa siempre al mismo equipo aunque cambie de localía. Las fechas empatadas conservan el orden por identificador. El historial completo sigue debajo. |
+
+Las pruebas del frontend pasaron de 15 a 17. Cubren el cambio de gráfico y métrica, la selección al cambiar filtros, el tratamiento de ceros y datos ausentes y el orden de los cruces. Pasaron también la compilación de producción y ESLint. En Edge se comprobó la selección de equipos y métrica, el cambio de barras a radar y la presencia de las series de goles con datos de prueba. A 390 y 1180 píxeles, los gráficos cabían en la página y las etiquetas del radar quedaban dentro del área visible.
+
+La suite PostgreSQL sigue pendiente de verificación en Docker. La próxima fase del plan es la 7, con generación de datos en volumen y mediciones de rendimiento mediante `EXPLAIN ANALYZE`.
+
 ## Fase 5 · Portada de enfrentamientos
 
 La ruta principal presenta dos tarjetas de selección manual, Local y Visitante. La dirección anterior de Comparaciones redirige a la portada. Cada tarjeta abre el selector de equipos con ratón, teclado o pantalla táctil. Al seleccionar dos equipos distintos se cargan los promedios y los cruces directos. Cambiar o quitar una selección actualiza la vista.
