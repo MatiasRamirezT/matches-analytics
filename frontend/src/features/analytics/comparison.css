@@ -1,0 +1,14 @@
+.filters .match-columns, .filters label, .comparison h3 { margin-top: 1rem; }
+.comparison select, .owner-access input, .catalog-manager select {
+  min-height: 44px; max-width: 100%; padding: .5rem; border: 1px solid var(--rule);
+  border-radius: .65rem; background: var(--surface); color: var(--text);
+}
+.table-scroll { overflow-x: auto; }
+.comparison table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.comparison :is(th, td) { text-align: start; padding: .65rem .4rem; border-bottom: 1px solid var(--rule); }
+.comparison small { display: block; color: var(--muted); }
+.comparison h3 { color: var(--gold); font-weight: 600; }
+.owner-access summary { cursor: pointer; padding: .6rem 0; color: var(--muted); }
+.owner-access form, .owner-access label { display: grid; gap: .5rem; }
+.owner-access input { width: 100%; }
+.owner-access button { padding: .5rem; border-radius: .65rem; background: var(--gold-wash); }

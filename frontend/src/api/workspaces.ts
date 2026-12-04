@@ -1,3 +1,4 @@
+import { apiFetch } from './owner'
 import { z } from 'zod'
 
 const catalogSchema = z.array(z.object({
@@ -9,7 +10,7 @@ const catalogSchema = z.array(z.object({
 export const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/+$/, '')
 
 export async function fetchWorkspaces(signal: AbortSignal) {
-  const response = await fetch(`${apiBase}/workspaces`, {
+  const response = await apiFetch(`${apiBase}/workspaces`, {
     signal,
     headers: { Accept: 'application/json' },
   })

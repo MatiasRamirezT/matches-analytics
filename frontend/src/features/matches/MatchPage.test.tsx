@@ -2,6 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { OwnerContext } from '../../api/owner'
 import { afterEach, expect, it, vi } from 'vitest'
 import MatchPage from './MatchPage'
 import type { Match, MatchInput } from '../../api/matches'
@@ -26,7 +27,7 @@ function openPage(teamCount = 2) {
   })
   vi.stubGlobal('fetch', request)
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(<MemoryRouter><QueryClientProvider client={client}><MatchPage /></QueryClientProvider></MemoryRouter>)
+  render(<MemoryRouter><QueryClientProvider client={client}><OwnerContext.Provider value><MatchPage /></OwnerContext.Provider></QueryClientProvider></MemoryRouter>)
   return request
 }
 

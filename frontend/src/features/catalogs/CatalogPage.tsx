@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import TeamLogo from './TeamLogo'
+import { OwnerContext } from '../../api/owner'
+import { useContext, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -32,6 +34,7 @@ export default function CatalogPage({ kind }: { kind: CatalogKind }) {
 }
 
 function CatalogEditor({ kind, workspace }: { kind: CatalogKind; workspace: number }) {
+  const owner = useContext(OwnerContext)
   const label = labels[kind]
   const cache = useQueryClient()
   const key = [kind, workspace]
@@ -66,7 +69,7 @@ function CatalogEditor({ kind, workspace }: { kind: CatalogKind; workspace: numb
   }
 
   return <>
-    <section className="panel">
+    {owner && <section className="panel">
       <h2>{editing === null ? label.create : 'Editar ' + label.singular}</h2>
       <form onSubmit={form.handleSubmit(({ name }) => mutation.mutate(editing === null
         ? { action: 'create', name } : { action: 'rename', id: editing, name }))}>
@@ -78,7 +81,7 @@ function CatalogEditor({ kind, workspace }: { kind: CatalogKind; workspace: numb
         </fieldset>
         {form.formState.errors.name && <p role="alert" id="name-error">{form.formState.errors.name.message}</p>}
       </form>
-    </section>
+    </section>}
     {mutation.isError && <p className="feedback" role="alert">{mutation.error.message}</p>}
     {fileError && <p className="feedback" role="alert">{fileError}</p>}
     {notice && <p className="feedback" role="status">{notice}</p>}
@@ -88,16 +91,16 @@ function CatalogEditor({ kind, workspace }: { kind: CatalogKind; workspace: numb
       {catalog.isPaused && <p role="status">Esperando conexión.</p>}
       {catalog.isError && <p role="alert">No se pudo actualizar la lista. <button onClick={() => void catalog.refetch()}>Reintentar</button></p>}
       {catalog.data?.length === 0 && <p>Todavía no hay {label.plural} en este espacio.</p>}
-      {kind === 'teams' && !!catalog.data?.length && <p className="hint">Escudos en PNG, JPEG o WebP, hasta 2 MiB.</p>}
+      {owner && kind === 'teams' && !!catalog.data?.length && <p className="hint">Escudos en PNG, JPEG o WebP, hasta 2 MiB.</p>}
       <ul>{catalog.data?.map(item => (
         <li key={item.id} className="record">
           <div className="identity">
             {kind === 'teams' && (item.logo_path
-              ? <img alt="" width={44} height={44} src={catalogUrl(kind, workspace, '/' + item.id + '/logo') + '&v=' + encodeURIComponent(item.logo_path)} />
+              ? <TeamLogo key={item.logo_path} url={catalogUrl(kind, workspace, '/' + item.id + '/logo') + '&v=' + encodeURIComponent(item.logo_path)} />
               : <span aria-hidden="true" className="initial">{item.name.slice(0, 1).toUpperCase()}</span>)}
             <strong>{item.name}</strong>
           </div>
-          <div className="actions">
+          {owner && <div className="actions">
             <button disabled={mutation.isPending} aria-label={'Editar ' + item.name} onClick={() => edit(item)}>Editar</button>
             {kind === 'teams' && <label className="file-action">{item.logo_path ? 'Cambiar escudo' : 'Subir escudo'}
               <input type="file" accept="image/png,image/jpeg,image/webp" disabled={mutation.isPending}
@@ -119,8 +122,8 @@ function CatalogEditor({ kind, workspace }: { kind: CatalogKind; workspace: numb
               onClick={() => { setRemoving({ id: item.id, action: 'removeLogo' }); mutation.reset() }}>Quitar escudo</button>}
             <button disabled={mutation.isPending} aria-label={'Eliminar ' + item.name}
               onClick={() => { setRemoving({ id: item.id, action: 'delete' }); setNotice(''); mutation.reset() }}>Eliminar</button>
-          </div>
-          {removing?.id === item.id && <div className="confirm">
+          </div>}
+          {owner && removing?.id === item.id && <div className="confirm">
             <p>{removing.action === 'delete' ? '¿Eliminar «' + item.name + '» de este espacio?' : '¿Quitar el escudo de «' + item.name + '»?'}</p>
             <button className="primary" disabled={mutation.isPending} onClick={() => mutation.mutate(removing)}>Confirmar eliminación</button>
             <button disabled={mutation.isPending} onClick={() => { setRemoving(null); mutation.reset() }}>Cancelar</button>

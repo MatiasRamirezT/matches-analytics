@@ -1,11 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Path, Response, UploadFile
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.access import visible_workspace
 from app.db.session import get_db
 from app.models.competition import Competition
 from app.models.team import Team
@@ -14,7 +15,7 @@ from app.storage.logos import discard_logo, managed_path, normalize_logo, store_
 
 
 DB = Annotated[Session, Depends(get_db)]
-WorkspaceId = Annotated[int, Query(gt=0, le=2147483647)]
+WorkspaceId = Annotated[int, Depends(visible_workspace)]
 ItemId = Annotated[int, Path(gt=0, le=2147483647)]
 CatalogModel = type[Team] | type[Competition]
 
@@ -50,14 +51,14 @@ def get_item(db: Session, model: CatalogModel, workspace_id: int, item_id: int, 
     return item
 
 
-def commit_catalog(db: Session) -> None:
+def commit_catalog(db: Session, duplicate_detail: str = "Ya existe un registro con ese nombre en este espacio.") -> None:
     try:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
         code = getattr(exc.orig, "sqlstate", None)
         if code == "23505":
-            raise HTTPException(409, "Ya existe un registro con ese nombre en este espacio.") from exc
+            raise HTTPException(409, duplicate_detail) from exc
         if code == "23503":
             constraint = getattr(getattr(exc.orig, "diag", None), "constraint_name", "")
             if constraint in {

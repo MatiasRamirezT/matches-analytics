@@ -20,6 +20,10 @@ marcador y estadísticas opcionales. El guardado es transaccional y la interfaz
 comprueba la versión del registro antes de editarlo o borrarlo.
 Consulta las [reglas y pruebas de la Fase 3](docs/FASE_3.md).
 
+La Fase 4 incorpora una comparativa pública, promedios por condición e historial directo.
+La edición de equipos, escudos, competiciones, partidos y valores estadísticos requiere la clave del propietario.
+Consulta el [informe con la configuración y el arranque de la Fase 4](docs/FASE_4.md).
+
 ## Tecnologías
 
 ### Frontend
@@ -169,8 +173,8 @@ docker compose --profile test run --rm tests
 - [x] Fase 0 — Infraestructura y modelo relacional
 - [x] Fase 1 - Arquitectura base del backend y frontend
 - [x] Fase 2 - CRUD de equipos y competiciones, y carga de logos
-- [ ] Fase 3 — Registro de partidos
-- [ ] Fase 4 — Motor estadístico SQL
+- [x] Fase 3 — Registro de partidos
+- [ ] Fase 4 — Motor SQL y acceso público implementados. Pendiente la suite completa en PostgreSQL.
 - [ ] Fase 5 — Módulo de enfrentamientos
 - [ ] Fase 6 — Visualización de datos
 - [ ] Fase 7 — Optimización y rendimiento

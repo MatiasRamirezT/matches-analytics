@@ -2,6 +2,7 @@ import os
 
 import pytest
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine
@@ -251,6 +252,7 @@ def isolated_session(
 @pytest.fixture
 def client(db_session, secondary_workspace_id, tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "LOGO_DIR", tmp_path)
+    monkeypatch.setattr(settings, "OWNER_TOKEN", SecretStr("fixture-owner-key"))
     # Los commits de las rutas liberan savepoints dentro de la transacción
     # externa de la prueba. db_session revierte también esas escrituras.
     connection = db_session.connection()
@@ -261,7 +263,7 @@ def client(db_session, secondary_workspace_id, tmp_path, monkeypatch):
 
     app.dependency_overrides[get_db] = isolated_db
     try:
-        with TestClient(app) as http:
+        with TestClient(app, headers={"Authorization": "Bearer fixture-owner-key"}) as http:
             yield http
     finally:
         del app.dependency_overrides[get_db]

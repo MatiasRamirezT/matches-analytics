@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { OwnerContext } from '../../api/owner'
+import NewMetric from './NewMetric'
+import { useContext, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { listCatalog } from '../../api/catalogs'
@@ -29,6 +31,7 @@ export default function MatchPage() {
 type Change = { action: 'save'; body: MatchInput; previous?: Match } | { action: 'remove'; match: Match }
 
 function WorkspaceMatches({ workspace }: { workspace: number }) {
+  const owner = useContext(OwnerContext)
   const cache = useQueryClient()
   const teams = useQuery({ queryKey: ['teams', workspace], queryFn: ({ signal }) => listCatalog('teams', workspace, signal) })
   const competitions = useQuery({ queryKey: ['competitions', workspace], queryFn: ({ signal }) => listCatalog('competitions', workspace, signal) })
@@ -45,7 +48,7 @@ function WorkspaceMatches({ workspace }: { workspace: number }) {
     onSuccess: async (_, task) => {
       setEditing(undefined); setRemoving(undefined); setRevision(i => i + 1)
       setNotice(task.action === 'remove' ? 'Partido eliminado.' : 'Partido guardado.')
-      await cache.invalidateQueries({ queryKey: key })
+      await Promise.all([key, ['comparison'], ['head-to-head']].map(queryKey => cache.invalidateQueries({ queryKey })))
     },
     onError: () => { void cache.invalidateQueries({ queryKey: key }) },
   })
@@ -55,12 +58,13 @@ function WorkspaceMatches({ workspace }: { workspace: number }) {
   if (!teams.data || !competitions.data || !stats.data || !matches.data) return <p role="status">{queries.some(q => q.isPaused) ? 'Esperando conexión.' : 'Cargando partidos…'}</p>
   const types = stats.data
   return <>
-    {teams.data.length < 2 || !competitions.data.length ? <div className="panel">
+    {owner && <NewMetric />}
+    {owner && (teams.data.length < 2 || !competitions.data.length ? <div className="panel">
       Para registrar un partido necesitas al menos <Link to="/equipos">dos equipos</Link> y <Link to="/competiciones">una competición</Link> en este espacio.
     </div> : <MatchForm key={editing ? editing.id + ':' + editing.updated_at : 'new-' + revision}
       teams={teams.data} competitions={competitions.data} types={types} previous={editing}
       busy={change.isPending} onSave={body => change.mutate({ action: 'save', body, previous: editing })}
-      onCancel={() => { setEditing(undefined); change.reset() }} />}
+      onCancel={() => { setEditing(undefined); change.reset() }} />)}
     {change.isError && <p className="feedback" role="alert">{change.error.message}</p>}
     {notice && <p className="feedback" role="status">{notice}</p>}
     <section className="panel"><h2>Partidos registrados</h2>
@@ -69,11 +73,11 @@ function WorkspaceMatches({ workspace }: { workspace: number }) {
         <div><time dateTime={match.played_on}>{match.played_on}</time> · {match.competition_name}
           <p><strong>{match.home.team_name} {match.home.goals} – {match.away.goals} {match.away.team_name}</strong></p>
         </div>
-        <div className="actions"><button disabled={change.isPending} onClick={() => {
+        {owner && <div className="actions"><button disabled={change.isPending} onClick={() => {
           setEditing(match); setRemoving(undefined); change.reset(); setNotice('')
           document.querySelector('.match-form')?.scrollIntoView?.({ block: 'start' })
-        }}>Editar</button><button disabled={change.isPending} onClick={() => { setRemoving(match); change.reset(); setNotice('') }}>Eliminar</button></div>
-        {removing?.id === match.id && <div className="confirm">
+        }}>Editar</button><button disabled={change.isPending} onClick={() => { setRemoving(match); change.reset(); setNotice('') }}>Eliminar</button></div>}
+        {owner && removing?.id === match.id && <div className="confirm">
           <p>¿Eliminar este partido y sus estadísticas?</p>
           <button type="button" disabled={change.isPending} onClick={() => change.mutate({ action: 'remove', match: removing })}>Confirmar eliminación</button>
           <button type="button" disabled={change.isPending} onClick={() => setRemoving(undefined)}>Cancelar</button>

@@ -46,6 +46,15 @@ class MatchRead(BaseModel):
     away: SideRead
 
 
+class StatCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    code: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,42}$")]
+    name: Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[^\x00]+$")]
+    unit: Literal["count", "percent"]
+    value_kind: Literal["INTEGER", "DECIMAL"]
+
+
 class StatRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     code: str

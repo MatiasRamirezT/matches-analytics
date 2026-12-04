@@ -7,6 +7,7 @@ from sqlalchemy.exc import OperationalError, TimeoutError as PoolTimeoutError
 from starlette.routing import NoMatchFound
 
 from app.api.v1 import router
+from app.core.access import access_policy
 from app.core.config import settings
 
 
@@ -15,9 +16,11 @@ app = FastAPI(
     description="API REST para el análisis estadístico de fútbol.",
     version=settings.APP_VERSION,
 )
+app.middleware("http")(access_policy)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
+    allow_headers=["Authorization", "Content-Type"],
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
 )
 app.include_router(router)

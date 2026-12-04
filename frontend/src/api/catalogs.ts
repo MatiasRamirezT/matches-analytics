@@ -1,3 +1,4 @@
+import { apiFetch } from './owner'
 import { z } from 'zod'
 import { apiBase } from './workspaces'
 
@@ -11,7 +12,7 @@ export function catalogUrl(kind: CatalogKind, workspace: number, suffix = '') {
 }
 
 export async function request(url: string, options: RequestInit) {
-  const response = await fetch(url, options)
+  const response = await apiFetch(url, options)
   if (!response.ok) {
     const error = await response.json().catch(() => null)
     throw new Error(typeof error?.detail === 'string' ? error.detail : 'No se pudo completar la operación.')

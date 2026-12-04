@@ -20,7 +20,7 @@ afterEach(() => {
   localStorage.clear()
 })
 
-it('navega a la comparación e identifica el módulo pendiente', async () => {
+it('navega a la comparación pública sin equipos disponibles', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])))
   renderCatalog()
   await screen.findByText('Todavía no hay espacios de trabajo.')
@@ -28,7 +28,7 @@ it('navega a la comparación e identifica el módulo pendiente', async () => {
   fireEvent.click(link)
   expect(screen.getByRole('heading', { name: 'Comparar equipos' })).toBeDefined()
   expect(link.getAttribute('aria-current')).toBe('page')
-  expect(screen.getByText(/disponible en la fase 5/)).toBeDefined()
+  expect(await screen.findByText('Todavía no hay espacios de trabajo.')).toBeDefined()
 })
 
 it('mantiene el tema seleccionado al volver a abrir una ruta', () => {

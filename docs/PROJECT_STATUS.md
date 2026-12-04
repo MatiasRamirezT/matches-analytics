@@ -1,4 +1,10 @@
-# Matches Analytics · Informe de cierre de la Fase 1
+# Matches Analytics · Estado del proyecto
+
+La Fase 3 está registrada en el commit `f281511`. La Fase 4 incorpora el motor SQL, la consulta pública de un espacio y la edición por el propietario. Pasaron 15 pruebas del frontend y 42 del backend independientes de PostgreSQL. La aceptación de la Fase 4 queda pendiente de ejecutar las 94 pruebas del backend en `db_test`. La selección de equipos y el historial directo de la Fase 5 ya tienen una primera interfaz. Los gráficos, las mediciones de rendimiento y el despliegue corresponden a las fases 6, 7 y 8.
+
+[Operación y pruebas de la Fase 4](FASE_4.md) · [Registro de partidos de la Fase 3](FASE_3.md) · [Catálogos de la Fase 2](FASE_2.md)
+
+## Informe histórico de cierre de la Fase 1
 
 ## Resultado y punto de partida
 
@@ -58,7 +64,7 @@ docker compose up -d --build backend frontend
 
 La suite emplea la instancia aislada `db_test`. Para comprobar el recorrido de desarrollo, abrir `http://localhost:5173/` con la migración inicial aplicada y verificar que Inicio muestra el espacio sembrado «Personal». Desde la misma dirección, verificar que Equipos abre su propia ruta y que la selección de tema persiste tras recargar.
 
-## Fases pendientes
+## Plan al cierre de la Fase 1
 
 | Fase | Entrega prevista | Cómo reconocer su cierre |
 |---|---|---|

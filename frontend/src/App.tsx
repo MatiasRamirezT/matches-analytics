@@ -3,6 +3,9 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import WorkspaceCatalog from './features/workspaces/WorkspaceCatalog'
 import CatalogPage from './features/catalogs/CatalogPage'
 import MatchPage from './features/matches/MatchPage'
+import { OwnerContext } from './api/owner'
+import OwnerAccess from './features/owner/OwnerAccess'
+import ComparisonPage from './features/analytics/ComparisonPage'
 import './App.css'
 
 const pages = [
@@ -10,7 +13,7 @@ const pages = [
   { path: '/equipos', label: 'Equipos', title: 'Equipos', content: <CatalogPage kind="teams" /> },
   { path: '/competiciones', label: 'Competiciones', title: 'Competiciones', content: <CatalogPage kind="competitions" /> },
   { path: '/partidos', label: 'Partidos', title: 'Partidos', content: <MatchPage /> },
-  { path: '/comparaciones', label: 'Comparaciones', title: 'Comparar equipos', pending: 'La comparación de promedios como local y visitante estará disponible en la fase 5.' },
+  { path: '/comparaciones', label: 'Comparaciones', title: 'Comparar equipos', content: <ComparisonPage /> },
 ]
 
 function PageHeading({ title }: { title: string }) {
@@ -23,6 +26,7 @@ function PageHeading({ title }: { title: string }) {
 }
 
 export default function App() {
+  const [owner, setOwner] = useState(false)
   const { pathname } = useLocation()
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try { return localStorage.getItem('matches-theme') === 'light' ? 'light' : 'dark' }
@@ -41,8 +45,8 @@ export default function App() {
   }, [pathname])
 
   return (
-    <div className="shell">
-      <a className="skip-link" href="#contenido">Saltar al contenido</a>
+    <OwnerContext.Provider value={owner}><div className="shell">
+      <a className="skip-link" href="#contenido" onClick={event => { event.preventDefault(); document.getElementById('contenido')?.focus() }}>Saltar al contenido</a>
       <aside className="sidebar">
         <Link to="/" className="brand">
           <span className="monogram" aria-hidden="true">MA</span>
@@ -53,20 +57,19 @@ export default function App() {
             <NavLink key={page.path} to={page.path} end>{page.label}</NavLink>
           ))}
         </nav>
+        <OwnerAccess owner={owner} onChange={setOwner} />
         <button className="theme-toggle" aria-pressed={theme === 'light'}
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
           <span className="theme-dot" aria-hidden="true" /> Tema claro
         </button>
       </aside>
       <main id="contenido" tabIndex={-1}>
-        <Routes>
+        <Routes key={owner ? 'owner' : 'visitor'}>
           {pages.map(page => (
             <Route key={page.path} path={page.path} element={
               <>
                 <PageHeading title={page.title} />
-                {page.pending
-                  ? <section className="panel pending"><h2>En desarrollo</h2><p>{page.pending}</p></section>
-                  : page.content}
+                {page.content}
               </>
             } />
           ))}
@@ -75,6 +78,6 @@ export default function App() {
           } />
         </Routes>
       </main>
-    </div>
+    </div></OwnerContext.Provider>
   )
 }

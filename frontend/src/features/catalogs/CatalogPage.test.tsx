@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { OwnerContext } from '../../api/owner'
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -41,7 +42,7 @@ function openCatalog(kind: CatalogKind, initial: CatalogItem[] = []) {
   })
   vi.stubGlobal('fetch', request)
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(<QueryClientProvider client={cache}><CatalogPage kind={kind} /></QueryClientProvider>)
+  render(<QueryClientProvider client={cache}><OwnerContext.Provider value><CatalogPage kind={kind} /></OwnerContext.Provider></QueryClientProvider>)
   return request
 }
 

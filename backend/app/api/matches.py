@@ -3,9 +3,9 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import select
 
-from app.api.catalogs import DB, ItemId, WorkspaceId, require_workspace
+from app.api.catalogs import DB, ItemId, WorkspaceId, commit_catalog, require_workspace
 from app.models.stat_type import StatType
-from app.schemas.matches import MatchInput, MatchRead, StatRead
+from app.schemas.matches import MatchInput, MatchRead, StatCreate, StatRead
 from app.services.matches import lock_match, read_matches, save_match
 
 
@@ -15,6 +15,15 @@ router = APIRouter(tags=["Partidos"])
 @router.get("/stat-types", response_model=list[StatRead])
 def stat_types(db: DB):
     return db.scalars(select(StatType).order_by(StatType.id)).all()
+
+
+@router.post("/stat-types", response_model=StatRead, status_code=201)
+def add_stat_type(body: StatCreate, db: DB):
+    metric = StatType(code="custom_" + body.code, name=body.name, unit=body.unit,
+                      value_kind=body.value_kind, min_value=0, max_value=100 if body.unit == "percent" else None)
+    db.add(metric)
+    commit_catalog(db, duplicate_detail="Ya existe una métrica global con ese código.")
+    return metric
 
 
 @router.get("/matches", response_model=list[MatchRead])
