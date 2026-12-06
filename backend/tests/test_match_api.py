@@ -96,6 +96,32 @@ def test_match_http_lifecycle(client, db_session, competition_id, team_ids, work
         assert db_session.scalar(text(f"SELECT count(*) FROM analytics.{table} WHERE match_id=:id"), {"id": first["id"]}) == 0
 
 
+def test_duplicate_fixture_on_create_and_edit(client, competition_id, team_ids, workspace_id):
+    scope = {"workspace_id": workspace_id}
+    url = "/api/v1/matches"
+    data = payload(competition_id, team_ids)
+    first = client.post(url, params=scope, json=data)
+    assert first.status_code == 201
+    first_id = first.json()["id"]
+    expected_detail = f"Ya existe el partido #{first_id} entre estos equipos en esa fecha."
+    duplicate = client.post(url, params=scope, json=data)
+    assert duplicate.status_code == 409
+    assert duplicate.json()["detail"] == expected_detail
+
+    reverse = deepcopy(data)
+    reverse["home"], reverse["away"] = reverse["away"], reverse["home"]
+    reverse["home"]["goals"] = 4
+    assert client.post(url, params=scope, json=reverse).status_code == 409
+    other_date = dict(reverse, played_on="2026-11-26")
+    second = client.post(url, params=scope, json=other_date)
+    assert second.status_code == 201
+    detail = f"{url}/{second.json()['id']}"
+    assert client.put(detail, params=scope, json=reverse).status_code == 409
+    assert client.get(detail, params=scope).json() == second.json()
+    assert client.delete(f"{url}/{first_id}", params=scope).status_code == 204
+    assert client.put(detail, params=scope, json=reverse).status_code == 200
+
+
 def test_failed_edit_rolls_back_header_and_children(client, db_session, competition_id, team_ids, workspace_id):
     scope = {"workspace_id": workspace_id}
     data = payload(competition_id, team_ids)

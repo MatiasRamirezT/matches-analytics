@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
-from sqlalchemy import and_, delete, select
+from sqlalchemy import and_, delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -70,10 +70,29 @@ def validate_stats(side: SideInput, types: dict[str, StatType]) -> None:
 def save_match(db: Session, workspace_id: int, body: MatchInput, match: Match | None = None) -> MatchRead:
     competition = db.scalar(select(Competition.id).where(Competition.workspace_id == workspace_id,
                                                          Competition.id == body.competition_id))
-    team_ids = db.scalars(select(Team.id).where(Team.workspace_id == workspace_id,
-                                               Team.id.in_([body.home.team_id, body.away.team_id]))).all()
+    # Serializar altas y ediciones de la misma pareja antes de buscar el partido.
+    # El orden de bloqueo es el mismo al intercambiar local y visitante.
+    team_ids = db.scalars(
+        select(Team.id)
+        .where(Team.workspace_id == workspace_id, Team.id.in_([body.home.team_id, body.away.team_id]))
+        .order_by(Team.id)
+        .with_for_update(key_share=True)
+    ).all()
     if competition is None or len(team_ids) != 2:
         raise HTTPException(422, "La competición y los dos equipos deben pertenecer al espacio seleccionado.")
+    duplicate = (
+        select(Match.id)
+        .join(Participant, Participant.match_id == Match.id)
+        .where(Match.workspace_id == workspace_id, Match.played_on == body.played_on,
+               Participant.team_id.in_(team_ids))
+        .group_by(Match.id)
+        .having(func.count() == 2)
+    )
+    if match is not None:
+        duplicate = duplicate.where(Match.id != match.id)
+    duplicate_id = db.scalar(duplicate.order_by(Match.id).limit(1))
+    if duplicate_id is not None:
+        raise HTTPException(409, f"Ya existe el partido #{duplicate_id} entre estos equipos en esa fecha.")
     types = {stat.code: stat for stat in db.scalars(select(StatType))}
     sides = {"HOME": body.home, "AWAY": body.away}
     for side in sides.values():
