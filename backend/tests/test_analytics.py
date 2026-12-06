@@ -23,7 +23,7 @@ def test_comparison_known_results(client, team_ids, competition_id, workspace_id
         assert response.status_code == 201, response.text
         return response.json()["id"]
 
-    old = play("2026-02-01", a, b, 2, 1, 0, 4)
+    old = play("2026-02-01", a, b, 2, 1, 0, 10)
     play("2026-02-02", a, third, 7, 0, 8)
     newer = play("2026-02-02", a, b, 0, 0)
     reverse = play("2026-02-03", b, a, 4, 3, 2)
@@ -33,12 +33,21 @@ def test_comparison_known_results(client, team_ids, competition_id, workspace_id
     assert (first["goals_for"]["average"], first["goals_for"]["sample_size"]) == (3, 3)
     assert (first["goals_against"]["average"], first["goals_against"]["sample_size"]) == (0.33, 3)
     assert (first["corners"]["average"], first["corners"]["sample_size"]) == (4, 2)
-    assert "corners" in result["coincidences"]
-    assert "possession" not in result["coincidences"]
+    lines = {line["code"]: line for line in result["coincidences"]}
+    assert lines["corners"]["first_hits"] == lines["corners"]["second_hits"] == 1
+    assert lines.keys().isdisjoint({"total_shots", "goals_for", "goals_against"})
+    totals = [line for line in result["coincidences"] if line["code"] == "match_corners"]
+    assert all(line["first_sample"] == line["second_sample"] == 1 for line in totals)
+    assert {(line["direction"], line["threshold"]): (line["first_hits"], line["second_hits"]) for line in totals} == {
+        ("over", 7.5): (1, 1), ("over", 8.5): (1, 1), ("over", 9.5): (1, 1),
+        ("under", 9.5): (0, 0), ("under", 10.5): (1, 1), ("under", 11.5): (1, 1),
+    }
+    assert "match_corners" not in first
+    assert "possession" not in lines
     latest = client.get(summary_url, params=dict(pair, last_n=1)).json()
     assert latest["first"][0]["average"] == 0
     assert next(m for m in latest["first"] if m["code"] == "corners")["sample_size"] == 0
-    assert "goals_for" in latest["coincidences"]
+    assert latest["coincidences"] == []
     overall = client.get(api + f"/analytics/teams/{a}", params=dict(scope, side="ALL")).json()
     assert (overall[0]["average"], overall[0]["sample_size"]) == (3, 4)
     h2h = client.get(api + "/analytics/head-to-head", params=pair).json()

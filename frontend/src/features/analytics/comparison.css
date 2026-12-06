@@ -44,6 +44,10 @@
 .comparison table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
 .comparison :is(th, td) { text-align: start; padding: .65rem .4rem; border-bottom: 1px solid var(--rule); }
 .comparison small { display: block; color: var(--muted); }
+.average-track { display: block; height: .38rem; margin: .35rem 0; background: var(--rule); border-radius: 1rem; overflow: hidden; }
+.average-track > span { display: block; height: 100%; background: var(--gold); border-radius: inherit; }
+td:last-child .average-track > span { background: var(--text); }
+.comparison table:has(.average-track) td { width: 30%; }
 .comparison h3 { color: var(--gold); font-weight: 600; }
 .owner-access { max-width: 26rem; }
 .owner-access form, .owner-access label { display: grid; gap: .5rem; }

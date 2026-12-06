@@ -43,7 +43,9 @@ Selecciona los equipos A y B. La vista inicial usa A como local y B como visitan
 
 Cada promedio incluye el número de partidos con una medición de esa métrica. Si A anotó 0 y 8 córners y dejó un partido sin registrar, la aplicación muestra 4 córners en 2 partidos. Una muestra de 1 a 4 partidos aparece como «muy pequeña» y de 5 a 9 como «limitada». Son avisos descriptivos.
 
-Una coincidencia indica que los dos promedios tienen datos y son iguales al redondearlos a dos decimales. El historial directo recoge todos los partidos entre esos dos equipos en ambas localías, independientemente de los filtros de promedios. El marcador presenta primero al local real.
+Las coincidencias cuentan, para cada equipo, los partidos de su muestra que cumplen la línea. Los córners del equipo tienen una línea de más de 4,5. Los córners totales del partido suman local y visitante y tienen seis líneas: más de 7,5, 8,5 y 9,5 y menos de 9,5, 10,5 y 11,5. En estas seis líneas solo entran partidos con ambos valores registrados, incluidos los ceros.
+
+Los tiros totales y los goles a favor y en contra se muestran en los promedios. Las otras líneas por equipo usan más de 9,5 en faltas, 3,5 en tiros a puerta, 1,5 en amarillas, 50 % en porcentajes y 0,5 para los demás conteos. El historial directo recoge todos los cruces entre los equipos seleccionados en ambas localías. El marcador presenta primero al local real.
 
 ## Implementación
 
@@ -78,3 +80,6 @@ En un dominio raíz puedes usar `npm run build`. Con el enrutador estándar, con
 El frontend pasó 15 pruebas, compilación TypeScript/Vite y ESLint. Se ejecutaron 42 pruebas del backend independientes de PostgreSQL con peticiones ASGI en memoria. La vista y los cálculos de promedios se comprobaron también con datos conocidos en SQLite. Alembic generó el SQL de la nueva revisión para PostgreSQL. La suite completa reúne 94 pruebas y su ejecución contra PostgreSQL 17 en `db_test` queda pendiente.
 
 Para revisar el comportamiento manualmente, abre la página en una ventana privada, selecciona dos equipos y cambia un filtro. En otra ventana entra como propietario y registra un partido en el espacio público con cero córners en un lado y el campo vacío en el otro. Recarga la ventana privada y revisa los datos y los tamaños de muestra. Al salir de edición deben desaparecer los controles de escritura y los espacios privados.
+### Selección de tendencias en el comparador
+
+La API devuelve los conteos de todas las líneas observadas. La tabla destaca las que se cumplieron en al menos la mitad de la muestra de cada equipo, con un mínimo de tres partidos medidos por equipo. Ordena primero por el menor de los dos porcentajes de cumplimiento y después por el mayor. Si ambos porcentajes empatan, prefiere la pareja con mayor muestra mínima y, en último lugar, los córners totales del partido. Muestra todas las líneas que siguen empatadas. Los conteos describen la frecuencia histórica con los filtros activos.

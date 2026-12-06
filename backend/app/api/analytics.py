@@ -22,10 +22,22 @@ class Metric(BaseModel):
     sample_size: int
 
 
+class Frequency(BaseModel):
+    code: str
+    name: str
+    unit: str
+    direction: Literal["over", "under"]
+    first_sample: int
+    second_sample: int
+    threshold: float
+    first_hits: int
+    second_hits: int
+
+
 class Comparison(BaseModel):
     first: list[Metric]
     second: list[Metric]
-    coincidences: list[str]
+    coincidences: list[Frequency]
 
 
 class Encounter(BaseModel):
@@ -48,7 +60,7 @@ def team_summary(item_id: ItemId, workspace_id: WorkspaceId, db: DB, side: Side 
     metrics = summaries(db, workspace_id, item_id, item_id, side, side, last_n)[item_id]
     if not metrics:
         raise HTTPException(404, "Equipo no encontrado en este espacio.")
-    return metrics
+    return [m for m in metrics if m["code"] != "match_corners"]
 
 
 @router.get("/comparison", response_model=Comparison)
@@ -59,9 +71,15 @@ def comparison(first: TeamId, second: TeamId, workspace_id: WorkspaceId, db: DB,
     data = summaries(db, workspace_id, first, second, first_side, second_side, last_n)
     if not data[first] or not data[second]:
         raise HTTPException(404, "Equipo no encontrado en este espacio.")
-    equal = [a["code"] for a, b in zip(data[first], data[second], strict=True)
-             if a["average"] is not None and a["average"] == b["average"]]
-    return {"first": data[first], "second": data[second], "coincidences": equal}
+    frequencies = [
+        Frequency(code=a["code"], name=a["name"], unit=a["unit"], direction=a["direction"],
+                  threshold=a["threshold"], first_hits=a["hits"], second_hits=b["hits"],
+                  first_sample=a["sample_size"], second_sample=b["sample_size"])
+        for a, b in zip(data[first], data[second], strict=True)
+        if a["threshold"] is not None and (a["sample_size"] or b["sample_size"])
+    ]
+    return {"first": [m for m in data[first] if m["code"] != "match_corners"],
+            "second": [m for m in data[second] if m["code"] != "match_corners"], "coincidences": frequencies}
 
 
 @router.get("/head-to-head", response_model=list[Encounter])

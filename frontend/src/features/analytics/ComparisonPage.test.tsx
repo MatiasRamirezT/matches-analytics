@@ -22,7 +22,9 @@ function open(path: string) {
       case 'workspaces': return Response.json(owner ? [...spaces, { ...spaces[0], id: 2, name: 'Privado' }] : spaces)
       case 'comparison': {
         const possession = { ...metric, code: 'possession', name: 'Posesión', unit: 'percent', average: 50, sample_size: 3 }
-        return Response.json({ first: [metric, possession], second: [{ ...metric, average: null, sample_size: 0 }, possession], coincidences: [] })
+        return Response.json({ first: [metric, possession], second: [{ ...metric, average: null, sample_size: 0 }, possession],
+          coincidences: [{ code: 'match_corners', name: 'Córners totales del partido', unit: 'count',
+            direction: 'under', threshold: 9.5, first_sample: 3, second_sample: 3, first_hits: 2, second_hits: 3 }] })
       }
       case 'head-to-head': return Response.json([])
       case 'teams': return Response.json(teams)
@@ -47,6 +49,8 @@ it('permite cambiar equipos y muestras como visitante', async () => {
   fireEvent.change(away, { target: { value: '2' } })
   expect(await screen.findByText('1 partido · muy pequeña')).toBeDefined()
   expect(screen.getByText('Sin dato')).toBeDefined()
+  expect(screen.getByText('2 de 3')).toBeDefined()
+  expect(screen.getByText('3 de 3')).toBeDefined()
   const selectMetric = await screen.findByLabelText('Métrica del gráfico')
   expect(screen.getByText('Sin medición')).toBeDefined()
   fireEvent.change(selectMetric, { target: { value: 'possession' } })

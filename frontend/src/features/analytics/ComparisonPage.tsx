@@ -7,16 +7,21 @@ import TeamLogo from '../catalogs/TeamLogo'
 import { fetchComparison, fetchEncounters } from '../../api/analytics'
 import type { Metric, SideFilter } from '../../api/analytics'
 import './comparison.css'
+import { strongestTrends } from './trends'
 
 const number = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
 const AverageCharts = lazy(() => import('./ComparisonCharts').then(module => ({ default: module.AverageCharts })))
 const EncounterChart = lazy(() => import('./ComparisonCharts').then(module => ({ default: module.EncounterChart })))
 
-function Average({ metric }: { metric: Metric }) {
+const sideLabel = { HOME: 'local', AWAY: 'visitante', ALL: 'general' }
+
+function Average({ metric, other }: { metric: Metric; other: Metric }) {
   if (metric.average === null) return <>Sin dato</>
   const n = metric.sample_size
   const warning = n < 5 ? ' · muy pequeña' : n < 10 ? ' · limitada' : ''
+  const scale = metric.unit === 'percent' ? 100 : Math.max(metric.average, other.average ?? 0)
   return <>{number.format(metric.average)}{metric.unit === 'percent' && ' %'}
+    <span className="average-track" aria-hidden="true"><span style={{ width: `${scale ? metric.average / scale * 100 : 0}%` }} /></span>
     <small>{n} {n === 1 ? 'partido' : 'partidos'}{warning}</small></>
 }
 
@@ -78,6 +83,7 @@ function Compare({ workspace }: { workspace: number }) {
     queryKey: ['head-to-head', workspace, first?.id, second?.id], enabled: !!first && !!second,
     queryFn: ({ signal }) => fetchEncounters(workspace, first!.id, second!.id, signal),
   })
+  const trends = strongestTrends(result.data?.coincidences ?? [])
   if (teams.isError) return <p role="alert">No se pudieron cargar los equipos. <button onClick={() => void teams.refetch()}>Reintentar</button></p>
   if (!teams.data) return <p role="status">Cargando equipos.</p>
   return <>
@@ -105,10 +111,16 @@ function Compare({ workspace }: { workspace: number }) {
         </Suspense>
         <div className="table-scroll"><table><thead><tr><th>Métrica</th><th>{first.name}</th><th>{second.name}</th></tr></thead>
           <tbody>{result.data.first.map((metric, i) => <tr key={metric.code}><th scope="row">{metric.name}</th>
-            <td><Average metric={metric} /></td><td><Average metric={result.data.second[i]} /></td></tr>)}</tbody></table></div>
-        <h3>Coincidencias de promedios</h3>
-        <p>{result.data.first.filter(m => result.data.coincidences.includes(m.code)).map(m => m.name).join(', ') || 'Sin coincidencias.'}</p>
-        <p className="hint">Se comparan los promedios con datos en ambos equipos, redondeados a dos decimales.</p>
+            <td><Average metric={metric} other={result.data.second[i]} /></td><td><Average metric={result.data.second[i]} other={metric} /></td></tr>)}</tbody></table></div>
+        <h3>Coincidencias por línea</h3>
+        <p className="hint">Tendencias históricas con al menos 3 partidos medidos por equipo y un 50 % de cumplimiento en ambos. Se prioriza el porcentaje más bajo de cada pareja.</p>
+        {trends.length === 0 ? <p>Sin tendencia compartida con muestra suficiente para estos filtros.</p> :
+          <div className="table-scroll"><table><thead><tr><th>Línea</th><th>{first.name} · {sideLabel[firstSide]}</th><th>{second.name} · {sideLabel[secondSide]}</th></tr></thead>
+            <tbody>{trends.map(line => {
+              return <tr key={`${line.code}-${line.direction}-${line.threshold}`}><th scope="row">{line.name} · {line.direction === 'over' ? 'más de' : 'menos de'} {number.format(line.threshold)}{line.unit === 'percent' && ' %'}</th>
+                <td>{line.first_sample ? `${line.first_hits} de ${line.first_sample}` : 'Sin dato'}</td>
+                <td>{line.second_sample ? `${line.second_hits} de ${line.second_sample}` : 'Sin dato'}</td></tr>
+            })}</tbody></table></div>}
       </>}
     </section>
     <section className="panel"><h2>Enfrentamientos directos</h2><p className="hint">Todos los cruces entre estos equipos, con el local primero.</p>
